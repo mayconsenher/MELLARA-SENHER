@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="MELLARA SENHER — Moda que inspira. Conheça nossa coleção.">
+  <title>MELLARA SENHER | Moda que inspira</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="announcement">
+    MELLARA SENHER — MODA QUE INSPIRA
+  </div>
+
+  <header class="header">
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">☰</button>
+
+    <a class="brand" href="#">
+      <span class="brand-symbol">♛</span>
+      <span class="brand-name">MELLARA <b>SENHER</b></span>
+      <small>MODA QUE INSPIRA</small>
+    </a>
+
+    <nav class="navigation" id="navigation">
+      <a href="#inicio">Início</a>
+      <a href="#colecao">Coleção</a>
+      <a href="#masculino">Masculino</a>
+      <a href="#feminino">Feminino</a>
+      <a href="#sobre">A marca</a>
+    </nav>
+
+    <button class="cart-button" id="openCart">
+      Sacola <span id="cartCount">0</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-image"></div>
+      <div class="hero-overlay"></div>
+
+      <div class="hero-content">
+        <span class="eyebrow">NOVA COLEÇÃO</span>
+        <h1>Vista sua<br><em>essência.</em></h1>
+        <p>Elegância, personalidade e conforto em cada detalhe.</p>
+        <a href="#colecao" class="gold-button">EXPLORAR COLEÇÃO</a>
+      </div>
+
+      <div class="hero-signature">MELLARA SENHER · ESTILO E IDENTIDADE</div>
+    </section>
+
+    <section class="intro" id="sobre">
+      <span class="eyebrow">MELLARA SENHER</span>
+      <h2>Mais que vestir.<br><em>Uma forma de se expressar.</em></h2>
+      <p>
+        Criamos uma experiência de moda que une estilo, qualidade
+        e personalidade. Peças escolhidas para acompanhar você
+        em todos os momentos.
+      </p>
+    </section>
+
+    <section class="collection" id="colecao">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">SELEÇÃO ESPECIAL</span>
+          <h2>Nossa coleção</h2>
+        </div>
+        <span class="collection-number">01 / MELLARA</span>
+      </div>
+
+      <div class="category-grid">
+        <a href="#feminino" class="category-card">
+          <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85" alt="Moda feminina">
+          <span>MODA FEMININA</span>
+        </a>
+
+        <a href="#masculino" class="category-card">
+          <img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=85" alt="Moda masculina">
+          <span>MODA MASCULINA</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="products-section" id="masculino">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">CONFORTO E PROTEÇÃO</span>
+          <h2>Camisetas UV</h2>
+        </div>
+        <span class="collection-number">COLEÇÃO 2026</span>
+      </div>
+
+      <div class="product-grid" id="productGrid">
+        <article class="product-placeholder">
+          <div class="placeholder-image">MS</div>
+          <h3>Em breve: Camiseta UV</h3>
+          <p>Nossa coleção está sendo preparada.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="brand-banner">
+      <span class="eyebrow">O SEU ESTILO. A SUA IDENTIDADE.</span>
+      <h2>Elegância que<br><em>permanece.</em></h2>
+      <a href="#colecao" class="gold-button">CONHEÇA A MELLARA</a>
+    </section>
+  </main>
+
+  <aside class="cart-panel" id="cartPanel" aria-hidden="true">
+    <div class="cart-header">
+      <h2>Sua sacola</h2>
+      <button id="closeCart" aria-label="Fechar sacola">✕</button>
+    </div>
+    <div id="cartItems" class="cart-items">
+      <p>Sua sacola está vazia.</p>
+    </div>
+    <div class="cart-footer">
+      <p>Total: <strong id="cartTotal">R$ 0,00</strong></p>
+      <button class="gold-button" id="checkoutButton">FINALIZAR PEDIDO</button>
+    </div>
+  </aside>
+
+  <div class="cart-backdrop" id="cartBackdrop"></div>
+
+  <footer class="footer">
+    <a class="footer-brand" href="#">MELLARA SENHER</a>
+    <p>MODA QUE INSPIRA</p>
+    <div class="footer-links">
+      <a href="#inicio">Início</a>
+      <a href="#colecao">Coleção</a>
+      <a href="admin.html">Área administrativa</a>
+    </div>
+    <small>© 2026 MELLARA SENHER. Todos os direitos reservados.</small>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
