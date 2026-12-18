@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADM | MELLARA SENHER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { min-height: 100vh; background: #080808; }
+    .admin-wrap { max-width: 1100px; margin: auto; padding: 45px 20px; }
+    .admin-title { text-align: center; margin-bottom: 35px; }
+    .admin-title h1 { font: 42px 'Cormorant Garamond', serif; color: #c6a15b; }
+    .admin-title p { color: #aaa; font-size: 11px; letter-spacing: 3px; }
+    .admin-card { background: #151515; border: 1px solid #403522; padding: 28px; margin-bottom: 25px; }
+    .admin-card h2 { color: #c6a15b; font: 28px 'Cormorant Garamond', serif; margin-bottom: 20px; }
+    .admin-form { display: grid; grid-template-columns: repeat(2,1fr); gap: 15px; }
+    .admin-form input, .admin-form select, .admin-form textarea {
+      width: 100%; padding: 14px; background: #080808; color: white;
+      border: 1px solid #49402e; font: 12px 'Montserrat', sans-serif;
+    }
+    .admin-form textarea { grid-column: 1 / -1; min-height: 90px; }
+    .admin-form button { grid-column: 1 / -1; }
+    .admin-products { display: grid; gap: 12px; }
+    .admin-product { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 15px; border-bottom: 1px solid #333; color: white; }
+    .admin-product button { background: transparent; border: 1px solid #c6a15b; color: #c6a15b; padding: 8px 12px; }
+    .admin-hidden { display: none; }
+    .login-box { max-width: 430px; margin: 60px auto; }
+    .login-box input { width: 100%; padding: 15px; margin: 8px 0; background: #080808; color: white; border: 1px solid #49402e; }
+    .admin-note { color: #aaa; font-size: 11px; line-height: 1.8; margin-top: 15px; }
+    @media(max-width:600px) {
+      .admin-form { grid-template-columns: 1fr; }
+      .admin-form textarea, .admin-form button { grid-column: auto; }
+      .admin-product { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-wrap">
+    <div class="admin-title">
+      <h1>MELLARA SENHER</h1>
+      <p>PAINEL ADMINISTRATIVO</p>
+    </div>
+
+    <section class="admin-card login-box" id="loginBox">
+      <h2>Acesso restrito</h2>
+      <form id="loginForm">
+        <input id="adminUser" autocomplete="username" placeholder="Usuário" required>
+        <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Senha" required>
+        <button class="gold-button" type="submit">ENTRAR NO PAINEL</button>
+      </form>
+      <p class="admin-note">Este acesso é apenas uma demonstração local. Antes de usar em produção, vamos configurar autenticação segura no servidor.</p>
+    </section>
+
+    <section id="dashboard" class="admin-hidden">
+      <div class="admin-card">
+        <h2>Visão geral</h2>
+        <p style="color:#aaa">Produtos cadastrados: <strong id="totalProducts">0</strong></p>
+      </div>
+
+      <div class="admin-card">
+        <h2>Cadastrar produto</h2>
+        <form class="admin-form" id="productForm">
+          <input id="productName" placeholder="Nome do produto" required>
+          <input id="productPrice" type="number" min="0.01" step="0.01" placeholder="Preço (R$)" required>
+          <input id="productImage" type="url" placeholder="Link da imagem" required>
+          <select id="productCategory">
+            <option value="Masculino">Masculino</option>
+            <option value="Feminino">Feminino</option>
+            <option value="Camisetas UV">Camisetas UV</option>
+          </select>
+          <textarea id="productDescription" placeholder="Descrição do produto"></textarea>
+          <button class="gold-button" type="submit">CADASTRAR PRODUTO</button>
+        </form>
+      </div>
+
+      <div class="admin-card">
+        <h2>Produtos cadastrados</h2>
+        <div class="admin-products" id="adminProducts">
+          <p style="color:#aaa">Nenhum produto cadastrado.</p>
+        </div>
+      </div>
+
+      <button class="gold-button" id="logoutButton">SAIR DO PAINEL</button>
+    </section>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById("loginForm");
+    const loginBox = document.getElementById("loginBox");
+    const dashboard = document.getElementById("dashboard");
+
+    // Demonstração temporária. Não use credenciais reais aqui.
+    const demoUser = "admin";
+    const demoPassword = "trocar-antes-de-publicar";
+
+    function showDashboard() {
+      loginBox.classList.add("admin-hidden");
+      dashboard.classList.remove("admin-hidden");
+      renderAdminProducts();
+    }
+
+    loginForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const user = document.getElementById("adminUser").value;
+      const password = document.getElementById("adminPassword").value;
+
+      if (user === demoUser && password === demoPassword) {
+        showDashboard();
+      } else {
+        alert("Usuário ou senha incorretos.");
+      }
+    });
+
+    const productForm = document.getElementById("productForm");
+    const adminProducts = document.getElementById("adminProducts");
+    const totalProducts = document.getElementById("totalProducts");
+
+    let products = JSON.parse(localStorage.getItem("mellaraProducts") || "[]");
+
+    function saveProducts() {
+      localStorage.setItem("mellaraProducts", JSON.stringify(products));
+      renderAdminProducts();
+    }
+
+    function renderAdminProducts() {
+      totalProducts.textContent = products.length;
+
+      if (products.length === 0) {
+        adminProducts.innerHTML = '<p style="color:#aaa">Nenhum produto cadastrado.</p>';
+        return;
+      }
+
+      adminProducts.innerHTML = products.map(product => `
+        <div class="admin-product">
+          <div>
+            <strong>${escapeHTML(product.name)}</strong>
+            <p>${product.category} — ${Number(product.price).toLocaleString("pt-BR", {style:"currency",currency:"BRL"})}</p>
+          </div>
+          <button type="button" data-delete="${product.id}">Excluir</button>
+        </div>
+      `).join("");
+
+      adminProducts.querySelectorAll("[data-delete]").forEach(button => {
+        button.addEventListener("click", () => {
+          products = products.filter(p => p.id !== button.dataset.delete);
+          saveProducts();
+        });
+      });
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    productForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const product = {
+        id: String(Date.now()),
+        name: document.getElementById("productName").value.trim(),
+        price: Number(document.getElementById("productPrice").value),
+        image: document.getElementById("productImage").value.trim(),
+        category: document.getElementById("productCategory").value,
+        description: document.getElementById("productDescription").value.trim()
+      };
+
+      products.push(product);
+      saveProducts();
+      productForm.reset();
+      alert("Produto cadastrado neste navegador.");
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", () => {
+      dashboard.classList.add("admin-hidden");
+      loginBox.classList.remove("admin-hidden");
+      loginForm.reset();
+    });
+  </script>
+</body>
+</html>
