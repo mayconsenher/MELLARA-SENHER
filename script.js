@@ -144,3 +144,39 @@ function displayProducts(products) {
 }
 
 renderCart();
+async function loadProductsFromSupabase() {
+  const grid = document.getElementById("productGrid");
+
+  try {
+    const { data, error } = await window.supabaseClient
+      .from("products")
+      .select("id, name, description, image_url, category, price, stock")
+      .eq("active", true)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      grid.innerHTML = `
+        <p style="color:#aaa;grid-column:1/-1;text-align:center">
+          Nossa coleção está sendo preparada. Em breve teremos novidades!
+        </p>`;
+      return;
+    }
+
+    displayProducts(data.map(product => ({
+      ...product,
+      image: product.image_url,
+      price: Number(product.price)
+    })));
+
+  } catch (error) {
+    console.error("Erro ao carregar produtos:", error);
+    grid.innerHTML = `
+      <p style="color:#aaa;grid-column:1/-1;text-align:center">
+        Não foi possível carregar os produtos. Tente novamente.
+      </p>`;
+  }
+}
+
+loadProductsFromSupabase();
