@@ -41,15 +41,12 @@ const cartCount = document.getElementById("cartCount");
 const cartTotal = document.getElementById("cartTotal");
 
 function formatPrice(value) {
-  const price = Number(value) || 0;
-
-  return price.toLocaleString("pt-BR", {
+  return (Number(value) || 0).toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL"
   });
 }
 
-// Evita interpretar dados dos produtos como HTML.
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -60,7 +57,7 @@ function escapeHTML(value) {
   })[char]);
 }
 
-// ADICIONAR PRODUTO À SACOLA
+// ADICIONAR À SACOLA
 function addToCart(product) {
   const existing = cart.find(
     item => String(item.id) === String(product.id)
@@ -79,15 +76,13 @@ function addToCart(product) {
   renderCart();
 }
 
-// REMOVER PRODUTO DA SACOLA
+// REMOVER DA SACOLA
 function removeFromCart(id) {
   const index = cart.findIndex(
     item => String(item.id) === String(id)
   );
 
-  if (index !== -1) {
-    cart.splice(index, 1);
-  }
+  if (index !== -1) cart.splice(index, 1);
 
   renderCart();
 }
@@ -95,22 +90,15 @@ function removeFromCart(id) {
 // ATUALIZAR SACOLA
 function renderCart() {
   const quantity = cart.reduce(
-    (sum, item) => sum + item.quantity,
-    0
+    (sum, item) => sum + item.quantity, 0
   );
 
   const total = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
+    (sum, item) => sum + item.price * item.quantity, 0
   );
 
-  if (cartCount) {
-    cartCount.textContent = quantity;
-  }
-
-  if (cartTotal) {
-    cartTotal.textContent = formatPrice(total);
-  }
+  if (cartCount) cartCount.textContent = quantity;
+  if (cartTotal) cartTotal.textContent = formatPrice(total);
 
   if (!cartItems) return;
 
@@ -125,11 +113,8 @@ function renderCart() {
         <strong>${escapeHTML(item.name)}</strong>
         <p>${item.quantity} x ${formatPrice(item.price)}</p>
       </div>
-
-      <button
-        data-remove="${escapeHTML(item.id)}"
-        aria-label="Remover produto"
-      >✕</button>
+      <button data-remove="${escapeHTML(item.id)}"
+        aria-label="Remover produto">✕</button>
     </div>
   `).join("");
 
@@ -150,20 +135,19 @@ document.getElementById("checkoutButton")?.addEventListener("click", () => {
   alert("A sacola está funcionando. O checkout será configurado na próxima etapa.");
 });
 
-// MOSTRAR PRODUTOS NA VITRINE
+// MOSTRAR PRODUTOS
 function displayProducts(products) {
   const grid = document.getElementById("productGrid");
-
   if (!grid) return;
 
   grid.innerHTML = products.map(product => {
-    const image = product.image || product.image_url || "";
+    const image = product.image_url || "";
     const description = product.description || "";
     const price = Number(product.price) || 0;
+    const stock = Number(product.stock) || 0;
 
     return `
       <article class="product-card">
-
         ${
           image
             ? `<img
@@ -178,7 +162,6 @@ function displayProducts(products) {
         }
 
         <div class="product-info">
-
           <span class="eyebrow">
             ${escapeHTML(product.category || "MELLARA SENHER")}
           </span>
@@ -193,19 +176,22 @@ function displayProducts(products) {
             ${formatPrice(price)}
           </p>
 
+          <p class="product-stock">
+            ${stock > 0 ? `${stock} unidades disponíveis` : "Produto indisponível"}
+          </p>
+
           <button
             class="gold-button"
             data-add="${escapeHTML(product.id)}"
+            ${stock <= 0 ? "disabled" : ""}
           >
-            ADICIONAR À SACOLA
+            ${stock > 0 ? "ADICIONAR À SACOLA" : "ESGOTADO"}
           </button>
-
         </div>
       </article>
     `;
   }).join("");
 
-  // BOTÕES DE ADICIONAR À SACOLA
   grid.querySelectorAll("[data-add]").forEach(button => {
     button.addEventListener("click", () => {
       const product = products.find(
@@ -223,8 +209,9 @@ function displayProducts(products) {
 // CARREGAR PRODUTOS DO SUPABASE
 async function loadProductsFromSupabase() {
   const grid = document.getElementById("productGrid");
-
   if (!grid) return;
+
+  grid.innerHTML = "<p>Carregando nossa coleção...</p>";
 
   try {
     if (!window.supabaseClient) {
@@ -233,7 +220,9 @@ async function loadProductsFromSupabase() {
 
     const { data, error } = await window.supabaseClient
       .from("products")
-      .select("id, name, description, image_url, category, price, stock");
+      .select("id, name, description, image_url, category, price, stock")
+      .eq("active", true)
+      .order("created_at", { ascending: false });
 
     if (error) throw error;
 
@@ -247,13 +236,7 @@ async function loadProductsFromSupabase() {
       return;
     }
 
-    const products = data.map(product => ({
-      ...product,
-      image: product.image_url,
-      price: Number(product.price) || 0
-    }));
-
-    displayProducts(products);
+    displayProducts(data);
 
   } catch (error) {
     console.error("Erro ao carregar produtos:", error);
